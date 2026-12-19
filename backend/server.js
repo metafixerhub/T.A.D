@@ -513,6 +513,50 @@ app.post('/api/pre-exam/ai-explain', async (req, res) => {
   }
 });
 
+// --- Google reCAPTCHA Verification Endpoint ---
+app.post('/api/verify-recaptcha', async (req, res) => {
+  const { token } = req.body || {};
+  if (!token) {
+    return res.status(400).json({ success: false, error: 'Missing reCAPTCHA token' });
+  }
+
+  const secretKey = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secretKey) {
+    console.warn('RECAPTCHA_SECRET_KEY is not set in environment variables.');
+    return res.status(500).json({
+      success: false,
+      error: 'reCAPTCHA is not configured on the server. Set RECAPTCHA_SECRET_KEY in environment variables.'
+    });
+  }
+
+  try {
+    const params = new URLSearchParams({
+      secret: secretKey,
+      response: token
+    });
+
+    const verifyRes = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+
+    const data = await verifyRes.json();
+    if (data.success) {
+      return res.json({ success: true });
+    }
+
+    return res.status(400).json({
+      success: false,
+      error: 'reCAPTCHA verification failed. Please try again.',
+      errorCodes: data['error-codes'] || []
+    });
+  } catch (err) {
+    console.error('reCAPTCHA verify error:', err);
+    return res.status(500).json({ success: false, error: 'Failed to verify reCAPTCHA with Google.' });
+  }
+});
+
 // Storage Usage Statistics Endpoint
 app.get('/api/storage-stats', async (req, res) => {
   try {
