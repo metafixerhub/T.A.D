@@ -68,16 +68,23 @@ const LoginBar = ({ isOpen, onClose }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReady, setCaptchaReady] = useState(false);
 
   const captchaContainerRef = useRef(null);
   const widgetIdRef = useRef(null);
+  const pendingCaptchaRef = useRef(null);
+
+  const rejectPendingCaptcha = (message) => {
+    if (pendingCaptchaRef.current) {
+      pendingCaptchaRef.current.reject(new Error(message));
+      pendingCaptchaRef.current = null;
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) {
+      rejectPendingCaptcha('Verification cancelled.');
       widgetIdRef.current = null;
-      setCaptchaToken('');
       setCaptchaReady(false);
       setError('');
       setLoading(false);
@@ -95,18 +102,19 @@ const LoginBar = ({ isOpen, onClose }) => {
           captchaContainerRef.current.innerHTML = '';
           widgetIdRef.current = grecaptcha.render(captchaContainerRef.current, {
             sitekey: RECAPTCHA_SITE_KEY,
-            theme: 'dark',
+            size: 'invisible',
+            badge: 'inline',
             callback: (token) => {
-              setCaptchaToken(token);
-              setError('');
+              if (pendingCaptchaRef.current) {
+                pendingCaptchaRef.current.resolve(token);
+                pendingCaptchaRef.current = null;
+              }
             },
             'expired-callback': () => {
-              setCaptchaToken('');
-              setError('reCAPTCHA expired. Please check the box again.');
+              rejectPendingCaptcha('reCAPTCHA expired. Please click Sign in again.');
             },
             'error-callback': () => {
-              setCaptchaToken('');
-              setError('reCAPTCHA failed to load. Check your connection or ad blocker.');
+              rejectPendingCaptcha('reCAPTCHA failed to verify. Check your connection or ad blocker.');
             }
           });
           setCaptchaReady(true);
@@ -121,11 +129,11 @@ const LoginBar = ({ isOpen, onClose }) => {
 
     return () => {
       cancelled = true;
+      rejectPendingCaptcha('Verification cancelled.');
     };
   }, [isOpen]);
 
   const resetCaptcha = () => {
-    setCaptchaToken('');
     if (window.grecaptcha && widgetIdRef.current !== null) {
       try {
         window.grecaptcha.reset(widgetIdRef.current);
@@ -135,35 +143,49 @@ const LoginBar = ({ isOpen, onClose }) => {
     }
   };
 
+  const executeInvisibleCaptcha = () => {
+    return new Promise((resolve, reject) => {
+      if (!window.grecaptcha || widgetIdRef.current === null) {
+        reject(new Error('reCAPTCHA is still loading. Please try again in a moment.'));
+        return;
+      }
+      pendingCaptchaRef.current = { resolve, reject };
+      try {
+        window.grecaptcha.reset(widgetIdRef.current);
+        window.grecaptcha.execute(widgetIdRef.current);
+      } catch (err) {
+        pendingCaptchaRef.current = null;
+        reject(err);
+      }
+    });
+  };
+
   if (!isOpen) return null;
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
-
-    if (!captchaToken) {
-      setError('Please complete the "I\'m not a robot" verification.');
-      return;
-    }
-
     setLoading(true);
+
     try {
-      // 1. Verify reCAPTCHA token on the backend
+      // 1. Run invisible reCAPTCHA v2 to obtain token
+      const token = await executeInvisibleCaptcha();
+
+      // 2. Verify token on the backend
       const verifyRes = await fetch(`${API_URL}/verify-recaptcha`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: captchaToken })
+        body: JSON.stringify({ token })
       });
 
       const verifyData = await verifyRes.json().catch(() => ({}));
       if (!verifyRes.ok || !verifyData.success) {
         resetCaptcha();
         setError(verifyData.error || 'reCAPTCHA verification failed. Please try again.');
-        setLoading(false);
         return;
       }
 
-      // 2. Authenticate with Firebase Email/Password
+      // 3. Authenticate with Firebase Email/Password
       await signInWithEmailAndPassword(auth, email, password);
       onClose();
       navigate('/dashboard');
@@ -175,6 +197,8 @@ const LoginBar = ({ isOpen, onClose }) => {
         setError('Too many failed attempts. Please wait and try again.');
       } else if (err?.message?.includes('Failed to fetch')) {
         setError('Could not reach verification server. Please try again later.');
+      } else if (err?.message && !err?.code) {
+        setError(err.message);
       } else {
         setError('Invalid email or password. Check Firebase Config.');
       }
@@ -218,7 +242,7 @@ const LoginBar = ({ isOpen, onClose }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '12px 16px', marginBottom: '22px', transition: 'border-color 0.2s' }}>
+          <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '12px 16px', marginBottom: '24px', transition: 'border-color 0.2s' }}>
             <Lock size={22} color="#3b82f6" style={{ marginRight: '15px' }} />
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '2px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Password</span>
@@ -239,25 +263,22 @@ const LoginBar = ({ isOpen, onClose }) => {
             </button>
           </div>
 
-          {/* Google reCAPTCHA v2 Checkbox */}
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '78px', marginBottom: '22px' }}>
-            <div ref={captchaContainerRef} />
-            {!captchaReady && !error && (
-              <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Loading verification...</span>
-            )}
-          </div>
-
           <button
             type="submit"
-            disabled={loading || !captchaToken}
-            style={{ background: (loading || !captchaToken) ? 'rgba(99,102,241,0.45)' : 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)', color: 'white', border: 'none', padding: '16px', borderRadius: '12px', fontSize: '1.1rem', fontWeight: 700, cursor: (loading || !captchaToken) ? 'not-allowed' : 'pointer', transition: 'transform 0.2s', boxShadow: '0 10px 20px rgba(99,102,241,0.35)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px' }}
-            onMouseOver={(e) => { if (!loading && captchaToken) e.currentTarget.style.transform = 'translateY(-2px)'; }}
+            disabled={loading || !captchaReady}
+            style={{ background: (loading || !captchaReady) ? 'rgba(99,102,241,0.45)' : 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)', color: 'white', border: 'none', padding: '16px', borderRadius: '12px', fontSize: '1.1rem', fontWeight: 700, cursor: (loading || !captchaReady) ? 'not-allowed' : 'pointer', transition: 'transform 0.2s', boxShadow: '0 10px 20px rgba(99,102,241,0.35)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px' }}
+            onMouseOver={(e) => { if (!loading && captchaReady) e.currentTarget.style.transform = 'translateY(-2px)'; }}
             onMouseOut={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
           >
-            {loading ? 'Verifying & Signing in...' : <>Sign in <ArrowRight size={18} /></>}
+            {loading ? 'Verifying & Signing in...' : !captchaReady ? 'Loading security...' : <>Sign in <ArrowRight size={18} /></>}
           </button>
 
-          {error && <div style={{ color: '#f87171', fontSize: '0.9rem', marginTop: '15px', textAlign: 'center', background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.25)', padding: '10px', borderRadius: '8px' }}>{error}</div>}
+          {/* Inline Google reCAPTCHA v2 Invisible Badge */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '18px' }}>
+            <div ref={captchaContainerRef} />
+          </div>
+
+          {error && <div style={{ color: '#f87171', fontSize: '0.9rem', marginTop: '14px', textAlign: 'center', background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.25)', padding: '10px', borderRadius: '8px' }}>{error}</div>}
         </form>
       </div>
     </div>
