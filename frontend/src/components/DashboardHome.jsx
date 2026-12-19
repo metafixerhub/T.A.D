@@ -5,7 +5,6 @@ import { doc, getDoc } from 'firebase/firestore';
 import { ref, onValue } from 'firebase/database';
 import { auth, firestore, database } from '../firebaseConfig';
 import { formatDistanceToNow, format } from 'date-fns';
-import { getUserDisplayName } from '../utils/userDisplay';
 
 const DashboardHome = () => {
   const navigate = useNavigate();
@@ -128,7 +127,7 @@ const DashboardHome = () => {
         <div style={{ position: 'relative', zIndex: 1, flex: 1 }}>
           <p style={{ margin: '0 0 10px 0', fontSize: '1rem', color: '#e0e7ff', fontWeight: 500 }}>Welcome back,</p>
           <h1 style={{ margin: '0 0 10px 0', fontSize: '2.5rem', fontWeight: 800 }}>
-            {auth.currentUser ? getUserDisplayName(auth.currentUser) : 'Student'} <span style={{ fontSize: '2rem' }}>👋</span>
+            {auth.currentUser ? (auth.currentUser.email.split('@')[0]) : 'Student'} <span style={{ fontSize: '2rem' }}>👋</span>
           </h1>
           <p style={{ margin: '0 0 25px 0', color: '#e0e7ff', fontSize: '1rem' }}>Keep learning, keep growing! You're doing great.</p>
           <button onClick={() => navigate('/dashboard/afp')} style={{ background: 'white', color: '#4f46e5', border: 'none', padding: '12px 24px', borderRadius: '30px', fontWeight: 700, fontSize: '0.9rem', display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}>

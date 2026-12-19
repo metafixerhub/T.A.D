@@ -3,7 +3,6 @@ import { Video, Settings, Square, Circle, Play, Trash2, Edit2, Check, X } from '
 import { ref, push, onValue, set, remove, update } from 'firebase/database';
 import { doc, getDoc, setDoc, updateDoc, increment } from 'firebase/firestore';
 import { auth, database, firestore } from '../firebaseConfig';
-import { getUserDisplayName, getUserIdentifier } from '../utils/userDisplay';
 
 const LiveSession = () => {
   const [chatMessages, setChatMessages] = useState([]);
@@ -33,7 +32,7 @@ const LiveSession = () => {
   const [hasAnswered, setHasAnswered] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const currentUserAlias = auth.currentUser ? getUserDisplayName(auth.currentUser) : 'Guest';
+  const currentUserAlias = auth.currentUser ? auth.currentUser.email.split('@')[0] : 'Guest';
 
   const startJitsiCall = async () => {
     setIsInCall(true);
@@ -155,7 +154,7 @@ const LiveSession = () => {
       try {
         const docSnap = await getDoc(userRef);
         if (docSnap.exists()) await updateDoc(userRef, { xp: increment(10) });
-        else await setDoc(userRef, { username: currentUserAlias, xp: 10, email: getUserIdentifier(auth.currentUser), phoneNumber: auth.currentUser.phoneNumber || '' });
+        else await setDoc(userRef, { username: currentUserAlias, xp: 10, email: auth.currentUser.email });
       } catch (err) {}
     } else {
       alert(`Incorrect! The correct answer was ${activeQuiz.correct}.`);

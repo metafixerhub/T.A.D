@@ -1258,7 +1258,7 @@ const AdminPanel = (props) => {
               if (!userVids) return null;
               return Object.entries(userVids).map(([vidId, prog]) => (
                 <tr key={`${u.id}-${vidId}`} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                  <td style={{ padding: '12px' }}>{u.email || u.phoneNumber || u.username || u.id}</td>
+                  <td style={{ padding: '12px' }}>{u.email}</td>
                   <td style={{ padding: '12px', color: '#3b82f6' }}>{prog.videoTitle || 'Unknown Video'}</td>
                   <td style={{ padding: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
