@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { 
   MonitorPlay, LayoutGrid, HelpCircle, FileText, Trophy, 
-  Bell, Gift, LogOut, Menu, X, Award, ShieldAlert, Video, Info
+  Bell, Gift, LogOut, Menu, X, Award, ShieldAlert, Video, Info, Phone
 } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { ref, onValue } from 'firebase/database';
 import { auth, database } from '../firebaseConfig';
 import { formatDistanceToNow } from 'date-fns';
+import { getUserDisplayName } from '../utils/userDisplay';
 
 const Dashboard = ({ isPasskey: propPasskey }) => {
   const location = useLocation();
@@ -235,10 +236,10 @@ const Dashboard = ({ isPasskey: propPasskey }) => {
             
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(255, 255, 255, 0.1)', padding: '5px 15px 5px 5px', borderRadius: '30px', border: '1px solid rgba(255,255,255,0.1)' }}>
               <div style={{ height: '32px', width: '32px', borderRadius: '50%', background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '1rem' }}>
-                {user.email.charAt(0).toUpperCase()}
+                {user.email ? user.email.charAt(0).toUpperCase() : user.displayName ? user.displayName.charAt(0).toUpperCase() : <Phone size={15} />}
               </div>
               <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0' }}>
-                {user.email === 'Passkey' ? 'Passkey /' : user.email.split('@')[0]}
+                {getUserDisplayName(user)}
               </span>
             </div>
           </div>

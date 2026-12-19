@@ -59,7 +59,7 @@ const Leaderboard = () => {
             {scores.map((entry, idx) => (
               <tr key={entry.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
                 <td style={{ padding: '15px 10px', fontWeight: 600, color: idx < 3 ? '#eab308' : '#6b7280', fontSize: '1.1rem' }}>#{idx + 1}</td>
-                <td style={{ padding: '15px 10px', fontWeight: 500, color: '#1f2937' }}>{entry.username || entry.email}</td>
+                <td style={{ padding: '15px 10px', fontWeight: 500, color: '#1f2937' }}>{entry.username || entry.email || entry.phoneNumber || 'Student'}</td>
                 <td style={{ padding: '15px 10px', fontWeight: 600, color: '#2563eb' }}>{entry.xp} XP</td>
               </tr>
             ))}

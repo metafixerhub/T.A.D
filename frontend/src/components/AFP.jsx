@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ref, onValue, push } from 'firebase/database';
 import { database, auth } from '../firebaseConfig';
+import { getUserIdentifier } from '../utils/userDisplay';
 import { Target, Timer, ChevronLeft, ChevronRight, Bookmark, MoreVertical, FileText, CheckCircle, X as XIcon } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 
@@ -175,7 +176,7 @@ const AFP = () => {
         xpAwarded: passed ? selectedAfp.xp : 0,
         score: scorePercent,
         userId: auth.currentUser.uid,
-        userEmail: auth.currentUser.email,
+        userEmail: getUserIdentifier(auth.currentUser),
         timestamp: Date.now(),
         mode: 'quiz'
       });
