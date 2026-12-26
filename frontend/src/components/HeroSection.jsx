@@ -242,16 +242,31 @@ const HeroSection = ({ onLoginClick }) => {
         display: 'flex',
         alignItems: 'center',
         padding: '70px 24px 90px 24px',
-        background: 'radial-gradient(ellipse at 80% 20%, rgba(37, 99, 235, 0.18) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 60%)'
+        background: '#070d1e',
+        overflow: 'hidden'
       }}>
-        {/* Subtle grid background */}
+        {/* Christmas Tech Future Hero Image Background */}
         <div style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)',
-          backgroundSize: '36px 36px',
-          opacity: 0.35,
-          pointerEvents: 'none'
+          width: '100%',
+          height: '100%',
+          backgroundImage: "url('/Neon Christmas Tech Future.png')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          opacity: 0.55,
+          pointerEvents: 'none',
+          zIndex: 0
+        }} />
+
+        {/* Image Overlay for Text Contrast */}
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(135deg, rgba(7, 13, 30, 0.65) 0%, rgba(7, 13, 30, 0.45) 50%, rgba(7, 13, 30, 0.65) 100%)',
+          pointerEvents: 'none',
+          zIndex: 1
         }} />
 
         <div style={{ maxWidth: '1240px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 1 }}>
@@ -389,50 +404,45 @@ const HeroSection = ({ onLoginClick }) => {
               </div>
             </motion.div>
 
-            {/* Right Hero Visual (3D Tech Illustration & Floating Glass Badges) */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}
+            {/* Right Side — Christmas Tech Future Image Visual */}
+            <div style={{
+              position: 'relative',
+              zIndex: 3,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: '20px',
+              minHeight: '400px'
+            }}
             >
-              {/* Radial Aura Glow */}
-              <div style={{
-                position: 'absolute',
-                width: '90%',
-                height: '90%',
-                background: 'radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, rgba(37, 99, 235, 0.15) 50%, transparent 75%)',
-                filter: 'blur(50px)',
-                borderRadius: '50%',
-                zIndex: 0
-              }} />
-
-              {/* Main 3D Technology Illustration */}
-              <motion.img
-                src="/hero_illustration.png"
-                alt="AI and Coding Illustration"
+              <img
+                src="/Neon Christmas Tech Future.png"
+                alt="Neon Christmas Tech Future"
                 style={{
                   width: '100%',
-                  maxWidth: '540px',
+                  maxWidth: '600px',
                   height: 'auto',
-                  position: 'relative',
-                  zIndex: 1,
-                  filter: 'drop-shadow(0 25px 35px rgba(0, 0, 0, 0.6))'
+                  objectFit: 'contain',
+                  objectPosition: 'center',
+                  filter: 'drop-shadow(0 20px 40px rgba(0, 0, 0, 0.7))',
+                  borderRadius: '24px',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 0.8)'
                 }}
-                animate={{ y: [0, -12, 0] }}
-                transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut' }}
+                loading="lazy"
               />
 
-              {/* Floating Glass Badge 1: AI Powered */}
+              {/* Tutor Assistant – Hello G AI Active Badge Overlay */}
               <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ repeat: Infinity, duration: 4.2, ease: 'easeInOut', delay: 0.5 }}
+                animate={{ y: [0, -6, 0] }}
+                transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
                 style={{
                   position: 'absolute',
-                  top: '12%',
-                  left: '-4%',
+                  bottom: '6%',
+                  left: '6%',
                   background: 'rgba(15, 23, 42, 0.85)',
                   backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
                   border: '1px solid rgba(59, 130, 246, 0.4)',
                   borderRadius: '16px',
                   padding: '12px 18px',
@@ -440,7 +450,8 @@ const HeroSection = ({ onLoginClick }) => {
                   alignItems: 'center',
                   gap: '12px',
                   boxShadow: '0 15px 30px rgba(0, 0, 0, 0.5)',
-                  zIndex: 2
+                  zIndex: 4,
+                  maxWidth: '260px'
                 }}
               >
                 <div style={{ background: 'rgba(168, 85, 247, 0.2)', padding: '8px', borderRadius: '10px' }}>
@@ -451,68 +462,7 @@ const HeroSection = ({ onLoginClick }) => {
                   <div style={{ fontSize: '0.9rem', color: '#ffffff', fontWeight: 700 }}>Hello G AI Active</div>
                 </div>
               </motion.div>
-
-              {/* Floating Glass Badge 2: Real Projects */}
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ repeat: Infinity, duration: 4.8, ease: 'easeInOut', delay: 1 }}
-                style={{
-                  position: 'absolute',
-                  bottom: '10%',
-                  right: '-4%',
-                  background: 'rgba(15, 23, 42, 0.85)',
-                  backdropFilter: 'blur(16px)',
-                  border: '1px solid rgba(16, 185, 129, 0.4)',
-                  borderRadius: '16px',
-                  padding: '12px 18px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  boxShadow: '0 15px 30px rgba(0, 0, 0, 0.5)',
-                  zIndex: 2
-                }}
-              >
-                <div style={{ background: 'rgba(16, 185, 129, 0.2)', padding: '8px', borderRadius: '10px' }}>
-                  <Code size={20} color="#34d399" />
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>CURRICULUM METHOD</div>
-                  <div style={{ fontSize: '0.9rem', color: '#ffffff', fontWeight: 700 }}>100% Practical Code</div>
-                </div>
-              </motion.div>
-
-              {/* Floating Code Snippet Card */}
-              <motion.div
-                animate={{ y: [0, -6, 0] }}
-                transition={{ repeat: Infinity, duration: 5.5, ease: 'easeInOut', delay: 1.5 }}
-                style={{
-                  position: 'absolute',
-                  bottom: '-4%',
-                  left: '4%',
-                  background: 'rgba(10, 16, 32, 0.92)',
-                  backdropFilter: 'blur(16px)',
-                  border: '1px solid rgba(56, 189, 248, 0.35)',
-                  borderRadius: '16px',
-                  padding: '12px 18px',
-                  boxShadow: '0 20px 35px rgba(0, 0, 0, 0.6)',
-                  zIndex: 3,
-                  fontFamily: 'monospace',
-                  fontSize: '0.8rem',
-                  color: '#38bdf8',
-                  maxWidth: '280px'
-                }}
-              >
-                <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-                  <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
-                  <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#f59e0b', display: 'inline-block' }} />
-                  <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }} />
-                </div>
-                <div style={{ color: '#94a3b8' }}># Future-Ready Tech</div>
-                <div><span style={{ color: '#c084fc' }}>from</span> haited <span style={{ color: '#c084fc' }}>import</span> AI, Code</div>
-                <div style={{ color: '#34d399' }}>student.master("FullStack + AI")</div>
-              </motion.div>
-
-            </motion.div>
+            </div>
 
           </div>
         </div>
