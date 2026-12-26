@@ -315,6 +315,11 @@ input:focus {
   100% { transform: translateY(105vh) translateX(-15px); }
 }
 
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
 .snowflake {
   position: absolute;
   background-color: #ffffff;

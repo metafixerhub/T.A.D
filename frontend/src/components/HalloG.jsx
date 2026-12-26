@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MessageCircle, X, Send, Bot, User, Sparkles, Code, Trash2 } from 'lucide-react';
+import { MessageCircle, X, Send, Bot, User, Sparkles, Code, Trash2, Mic, MicOff } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5000/api' : 'https://t-a-d.onrender.com/api');
 
@@ -19,10 +19,41 @@ const HalloG = () => {
     }
   });
 
+  // Voice recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const recognitionRef = useRef(null);
+
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
     window.addEventListener('open-hellog', handleOpen);
     return () => window.removeEventListener('open-hellog', handleOpen);
+
+    // Initialize Speech Recognition for English voice-to-text
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      setVoiceSupported(true);
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US'; // English language support
+      recognition.onstart = () => setIsRecording(true);
+      recognition.onend = () => setIsRecording(false);
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        setInput(transcript);
+        // Automatically send transcribed text to AI
+        handleSend(transcript);
+      };
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        setIsRecording(false);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          alert('Microphone access denied. Please allow microphone access to use voice recording.');
+        }
+      };
+      recognitionRef.current = recognition;
+    }
   }, []);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -59,6 +90,29 @@ const HalloG = () => {
       setMessages([...newMessages, { role: 'assistant', content: "**Error:** I'm having trouble connecting to my servers right now. Please try again later." }]);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const toggleRecord = async () => {
+    if (!voiceSupported) {
+      alert('Voice recording is not supported in this browser. Please use Chrome, Edge, or Safari.');
+      return;
+    }
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+
+    if (isRecording) {
+      recognition.stop();
+      setIsRecording(false);
+    } else {
+      try {
+        setInput('');
+        recognition.start();
+      } catch (err) {
+        console.error('Failed to start recording:', err);
+        setIsRecording(false);
+        alert('Unable to start voice recording. Please try again.');
+      }
     }
   };
 
@@ -215,6 +269,28 @@ const HalloG = () => {
           }}>
             <Send size={18} style={{ marginLeft: '2px' }} />
           </button>
+          {/* Voice Recording Button */}
+          <button
+            type="button"
+            onClick={toggleRecord}
+            disabled={!voiceSupported || isLoading}
+            style={{
+              background: isRecording ? '#ef4444' : 'rgba(255,255,255,0.1)',
+              color: isRecording ? '#ffffff' : '#94a3b8',
+              border: 'none', width: '42px', height: '42px', borderRadius: '50%',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              cursor: (!voiceSupported || isLoading) ? 'not-allowed' : 'pointer',
+              transition: 'all 0.3s ease', animation: isRecording ? 'pulse 1.5s infinite' : 'none'
+            }}
+            title={isRecording ? 'Recording... Click to stop' : voiceSupported ? 'Click to record voice (English)' : 'Voice not supported'}
+          >
+            {isRecording ? <MicOff size={18} style={{ color: '#ffffff' }} /> : <Mic size={18} style={{ color: isRecording ? '#ffffff' : '#94a3b8' }} />}
+          </button>
+          {isRecording && (
+            <span style={{ color: '#ef4444', fontSize: '0.75rem', fontWeight: '600', marginLeft: '8px', animation: 'pulse 1.5s infinite' }}>
+              Recording (English)
+            </span>
+          )}
         </form>
         <div style={{ textAlign: 'center', marginTop: '10px', fontSize: '0.65rem', color: '#64748b' }}>
           Powered by <strong>HAITED AI</strong>
