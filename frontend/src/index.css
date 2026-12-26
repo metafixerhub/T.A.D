@@ -4,25 +4,42 @@
   font-weight: 400;
   color-scheme: dark;
   color: #fff;
-  /* HAITED Tech Dark Navy combined with Christmas Magic */
-  --bg-color: #070d1e; 
+
+  /* ========================================================
+     HAITED Design System — Christmas Glassmorphism Theme
+     Dark Navy Tech + Festive Holiday Accents
+     ======================================================== */
+
+  /* Base Surface Colors */
+  --bg-color: #070d1e;
+  --bg-glass: rgba(15, 23, 42, 0.65);
+  --bg-glass-strong: rgba(10, 16, 30, 0.85);
+  --bg-overlay: rgba(7, 13, 30, 0.85);
+
+  /* Accent Palette */
   --accent-cyan: #38bdf8;
   --accent-gold: #f4d03f;
   --accent-red: #ef4444;
-  --glass-bg: rgba(15, 23, 42, 0.75);
+  --accent-emerald: #34d399;
+  --accent-violet: #c084fc;
+  --accent-rose: #f43f5e;
+
+  /* Glass Borders & Shadows */
   --glass-border: rgba(56, 189, 248, 0.3);
+  --glass-border-hover: rgba(244, 208, 63, 0.5);
+  --glass-border-inverse: rgba(255, 255, 255, 0.15);
+
+  /* Text Colors */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #070d1e;
+
   background-color: var(--bg-color);
 }
 
 html {
   scroll-behavior: smooth;
-}
-
-.glass-nav {
-  background: rgba(7, 13, 30, 0.85) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.25) !important;
 }
 
 body {
@@ -32,45 +49,56 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   background: radial-gradient(circle at 50% 20%, #0f172a, #070d1e);
-  color: #f8fafc;
+  color: var(--text-primary);
 }
 
-/* Colors */
-.text-cyan { color: #38bdf8; } 
-.text-green { color: #4ade80; } 
+/* ========================================================
+   Navigation
+   ======================================================== */
+.glass-nav {
+  background: var(--bg-overlay) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border) !important;
+}
 
-/* Components - Premium Glassmorphism */
+/* ========================================================
+   Glassmorphism Cards
+   ======================================================== */
 .glass-card {
-  background: rgba(15, 23, 42, 0.65);
+  background: var(--bg-glass);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  border: 1px solid var(--glass-border);
   border-radius: 20px;
   padding: 30px;
   box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-card:hover {
-  border-color: rgba(244, 208, 63, 0.5);
+  border-color: var(--glass-border-hover);
   box-shadow: 0 15px 50px 0 rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.2);
   transform: translateY(-3px);
 }
 
+/* ========================================================
+   Buttons
+   ======================================================== */
 .btn-primary {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  color: white;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #fff;
   border: 1px solid rgba(56, 189, 248, 0.4);
   padding: 10px 24px;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #2563eb, #1e40af);
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
   transform: translateY(-2px);
   box-shadow: 0 6px 25px rgba(56, 189, 248, 0.6);
   border-color: #f4d03f;
@@ -84,7 +112,7 @@ body {
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-outline:hover {
@@ -94,11 +122,22 @@ body {
   box-shadow: 0 0 15px rgba(244, 208, 63, 0.3);
 }
 
-/* Layout Utilities */
+/* ========================================================
+   Text Utilities
+   ======================================================== */
+.text-cyan { color: #38bdf8; }
+.text-gold { color: #f4d03f; }
+.text-green { color: #34d399; }
+.text-violet { color: #c084fc; }
+.text-red { color: #ef4444; }
+
+/* ========================================================
+   Layout Utilities
+   ======================================================== */
 .container {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
 }
 
 .section-padding {
@@ -111,8 +150,8 @@ input {
   outline: none;
 }
 input:focus {
-  border-color: #2563eb !important;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
 }
 
 .flex-center {
@@ -165,7 +204,7 @@ input:focus {
   .grid-6 { grid-template-columns: repeat(6, 1fr); }
 }
 
-/* Content Wrapper to sit on top of Three.js */
+/* Content Wrapper */
 .content-wrapper {
   position: relative;
   z-index: 10;
@@ -234,7 +273,7 @@ input:focus {
   .side-panel {
     width: 100% !important;
     border-left: none !important;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid rgba(229, 231, 235, 0.5);
     min-height: 500px;
   }
   .hero-title {
@@ -242,10 +281,56 @@ input:focus {
   }
 }
 
+/* ========================================================
+   Christmas Decorations
+   ======================================================== */
+.christmas-lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 35px;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 10px;
+}
+
+.light-bulb {
+  width: 9px;
+  height: 13px;
+  border-radius: 50%;
+  animation: twinkle 1.8s infinite alternate;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.85); filter: drop-shadow(0 0 2px rgba(56,189,248,0.5)); }
+  50% { opacity: 1; transform: scale(1.25); filter: drop-shadow(0 0 12px #f4d03f) drop-shadow(0 0 5px #38bdf8); }
+}
+
+@keyframes snowfall {
+  0% { transform: translateY(-10vh) translateX(0); }
+  50% { transform: translateY(50vh) translateX(15px); }
+  100% { transform: translateY(105vh) translateX(-15px); }
+}
+
+.snowflake {
+  position: absolute;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #38bdf8, 0 0 4px #ffffff;
+  pointer-events: none;
+  animation: snowfall linear infinite;
+}
+
+/* ========================================================
+   Hero Title (mobile override)
+   ======================================================== */
 .hero-title {
   font-size: 3.5rem;
   font-weight: 800;
   line-height: 1.2;
   margin-bottom: 24px;
-  color: #111827;
+  color: #fff;
 }
