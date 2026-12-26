@@ -26,6 +26,7 @@ import {
   Lightbulb
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import IntroVideoShowcase from './IntroVideoShowcase';
 
 const HeroSection = ({ onLoginClick }) => {
   // Modal state for Programme Details
@@ -467,6 +468,11 @@ const HeroSection = ({ onLoginClick }) => {
           </div>
         </div>
       </section>
+
+      {/* ========================================================
+          1.5 OFFICIAL INTRO VISION VIDEOS (Auto-playing sequence)
+         ======================================================== */}
+      <IntroVideoShowcase />
 
       {/* ========================================================
           2. ABOUT HAITED SECTION
