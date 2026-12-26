@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { ShieldAlert, Trash2, Send, Image as ImageIcon, MessageSquare, AlertTriangle, Award, MonitorPlay, PlayCircle, Download, FileText, Search, X, Paperclip, Database, HardDrive, RefreshCw, CheckCircle2, ChevronRight, ShieldCheck } from 'lucide-react';
+import { ShieldAlert, Trash2, Send, Image as ImageIcon, MessageSquare, AlertTriangle, Award, MonitorPlay, PlayCircle, Download, FileText, Search, X, Paperclip, Database, HardDrive, RefreshCw, CheckCircle2, ChevronRight, ShieldCheck, BadgeCheck } from 'lucide-react';
 import { ref, onValue, set, remove, push } from 'firebase/database';
 import { doc, getDoc, updateDoc, setDoc, collection, getDocs } from 'firebase/firestore';
 import { database, auth, firestore } from '../firebaseConfig';
+import { adminLogin } from '../certificateApi';
 
 const AfpSubmissionItem = ({ sub, approveAfp, declineAfp }) => {
   const [customXp, setCustomXp] = useState(sub.xp || 50);
@@ -250,9 +251,16 @@ const AdminPanel = (props) => {
 
   const API_URL = import.meta.env.VITE_BACKEND_URL || (window.location.hostname === 'localhost' ? 'http://localhost:5000/api' : 'https://t-a-d.onrender.com/api');
 
-  const handleUnlock = (e) => {
+  const handleUnlock = async (e) => {
     e.preventDefault();
     if (passcode === 'nur1438nur') {
+      try {
+        await adminLogin(passcode);
+      } catch (authErr) {
+        console.warn('Certificate admin session could not be initialized:', authErr?.message || authErr);
+      }
+      sessionStorage.setItem('userRole', 'admin');
+      window.dispatchEvent(new Event('haited-auth-changed'));
       setUnlocked(true);
       setError('');
     } else {
@@ -718,6 +726,55 @@ const AdminPanel = (props) => {
             <span>🔑</span> Authenticated via Passkey
           </div>
         )}
+      </div>
+
+      {/* Admin Center Navigation */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        flexWrap: 'wrap',
+        padding: '10px 12px',
+        marginBottom: '25px',
+        background: 'rgba(255,255,255,0.04)',
+        border: '1px solid rgba(255,255,255,0.08)',
+        borderRadius: '12px'
+      }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#64748b', fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase', padding: '4px 8px' }}>
+          <ShieldCheck size={14} /> Admin Center
+        </span>
+        <span style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '7px',
+          padding: '8px 14px',
+          borderRadius: '9px',
+          background: 'rgba(59, 130, 246, 0.16)',
+          border: '1px solid rgba(59, 130, 246, 0.35)',
+          color: '#93c5fd',
+          fontSize: '0.85rem',
+          fontWeight: 700
+        }}>
+          <ShieldAlert size={15} /> System Control Panel
+        </span>
+        <Link
+          to="/dashboard/certificate-verification"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '8px 14px',
+            borderRadius: '9px',
+            background: 'rgba(16, 185, 129, 0.12)',
+            border: '1px solid rgba(16, 185, 129, 0.3)',
+            color: '#6ee7b7',
+            fontSize: '0.85rem',
+            fontWeight: 700,
+            textDecoration: 'none'
+          }}
+        >
+          <BadgeCheck size={16} /> Certificate Verification
+        </Link>
       </div>
 
       {/* Cloud & Database Storage Usage (Two 100% Pie Charts) */}

@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { 
   MonitorPlay, LayoutGrid, HelpCircle, FileText, Trophy, 
-  Bell, Gift, LogOut, Menu, X, Award, ShieldAlert, Video, Info
+  Bell, Gift, LogOut, Menu, X, Award, ShieldAlert, Video, Info, BadgeCheck
 } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { ref, onValue } from 'firebase/database';
 import { auth, database } from '../firebaseConfig';
+import { clearAdminToken } from '../certificateApi';
 import { formatDistanceToNow } from 'date-fns';
 
 const Dashboard = ({ isPasskey: propPasskey }) => {
@@ -30,6 +31,18 @@ const Dashboard = ({ isPasskey: propPasskey }) => {
   useEffect(() => {
     setIsSidebarOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const syncRole = () => {
+      setRole(sessionStorage.getItem('userRole') || 'student');
+    };
+    window.addEventListener('haited-auth-changed', syncRole);
+    window.addEventListener('focus', syncRole);
+    return () => {
+      window.removeEventListener('haited-auth-changed', syncRole);
+      window.removeEventListener('focus', syncRole);
+    };
+  }, []);
 
   useEffect(() => {
     // If accessing via Passkey, bypass authentication requirement completely
@@ -90,6 +103,7 @@ const Dashboard = ({ isPasskey: propPasskey }) => {
   const unreadCount = notifications.filter(n => !readNotifs.includes(n.id)).length;
 
   const handleLogout = () => {
+    clearAdminToken();
     sessionStorage.removeItem('userRole');
     sessionStorage.removeItem('isPasskey');
     signOut(auth);
@@ -102,8 +116,11 @@ const Dashboard = ({ isPasskey: propPasskey }) => {
 
   if (!user) return null;
 
+  const isAdmin = role === 'admin' || isPasskey || Boolean(sessionStorage.getItem('haited_cert_admin_token'));
+
   const navLinks = [
     { name: 'Dashboard', icon: <LayoutGrid size={18} />, path: '/dashboard' },
+    ...(isAdmin ? [{ name: 'Certificate Verification', icon: <BadgeCheck size={18} />, path: '/dashboard/certificate-verification' }] : []),
     { name: 'Live Session', icon: <MonitorPlay size={18} />, path: '/dashboard/live' },
     { name: 'Recordings', icon: <Video size={18} />, path: '/dashboard/recordings' },
     { name: 'Story Corner', icon: <Award size={18} />, path: '/dashboard/story-corner' },

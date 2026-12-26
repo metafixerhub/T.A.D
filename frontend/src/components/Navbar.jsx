@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, LogIn, Award, Video, HelpCircle, Trophy, FileText, LayoutGrid, Menu, X, Sparkles, BookOpen, ChevronDown } from 'lucide-react';
+import { Download, LogIn, Award, Video, HelpCircle, Trophy, FileText, LayoutGrid, Menu, X, Sparkles, BookOpen, ChevronDown, BadgeCheck } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 const Navbar = ({ onLoginClick }) => {
@@ -58,6 +58,9 @@ const Navbar = ({ onLoginClick }) => {
       </Link>
       <Link to="/notes" onClick={() => setIsMobileMenuOpen(false)} style={styles.navLink}>
         Notes
+      </Link>
+      <Link to="/verify-certificate" onClick={() => setIsMobileMenuOpen(false)} style={{ ...styles.navLink, color: '#34d399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '5px' }}>
+        <BadgeCheck size={15} /> Verify Certificate
       </Link>
       <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} style={{ ...styles.navLink, display: 'flex', alignItems: 'center', gap: '6px' }}>
         <LayoutGrid size={15} color="#818cf8" /> Dashboard

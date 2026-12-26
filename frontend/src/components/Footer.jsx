@@ -11,7 +11,8 @@ import {
   Award, 
   BookOpen, 
   ArrowUpRight,
-  Code
+  Code,
+  BadgeCheck
 } from 'lucide-react';
 
 const Footer = () => {
@@ -126,6 +127,11 @@ const Footer = () => {
               <li>
                 <Link to="/notes" style={{ color: '#94a3b8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }} onMouseEnter={(e) => e.currentTarget.style.color = '#38bdf8'} onMouseLeave={(e) => e.currentTarget.style.color = '#94a3b8'}>
                   Notes & Study Materials <ArrowUpRight size={13} />
+                </Link>
+              </li>
+              <li>
+                <Link to="/verify-certificate" style={{ color: '#34d399', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600 }} onMouseEnter={(e) => e.currentTarget.style.color = '#6ee7b7'} onMouseLeave={(e) => e.currentTarget.style.color = '#34d399'}>
+                  <BadgeCheck size={14} /> Verify a Certificate <ArrowUpRight size={13} />
                 </Link>
               </li>
               <li>

@@ -18,6 +18,8 @@ import DashboardHome from './components/DashboardHome';
 import PublicQuiz from './components/PublicQuiz';
 import NotesUpload from './components/NotesUpload';
 import NotesAdmin from './components/NotesAdmin';
+import CertificateVerificationAdmin from './components/CertificateVerificationAdmin';
+import PublicCertificateVerify from './components/PublicCertificateVerify';
 import PreExamPortal from './components/PreExamPortal';
 import PreExamAdmin from './components/PreExamAdmin';
 
@@ -43,11 +45,13 @@ function AppContent() {
               <Route path="leaderboard" element={<Leaderboard />} />
               <Route path="project" element={<Project />} />
               <Route path="certificate" element={<Certificate />} />
+              <Route path="certificate-verification" element={<CertificateVerificationAdmin />} />
               <Route path="recordings" element={<Recordings />} />
             </Route>
             {/* Direct Admin Passkey Route (No Password, No Login Required) */}
             <Route path="/admin/passkey" element={<Dashboard isPasskey={true} />}>
               <Route index element={<AdminPanel isPasskey={true} />} />
+              <Route path="certificate-verification" element={<CertificateVerificationAdmin />} />
             </Route>
           </Routes>
           <LoginBar isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
@@ -86,6 +90,7 @@ function AppContent() {
           <main className="content-wrapper" style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
             <Routes>
               <Route path="/" element={<HeroSection onLoginClick={() => setIsLoginOpen(true)} />} />
+              <Route path="/verify-certificate" element={<PublicCertificateVerify />} />
             </Routes>
           </main>
           <Footer />
