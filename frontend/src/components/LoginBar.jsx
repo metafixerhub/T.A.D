@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Lock, Eye, EyeOff, X, User, ArrowRight } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
@@ -14,21 +14,21 @@ const RECAPTCHA_SITE_KEY =
   import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
   '6Ldf40suAAAAANfCt7WSc4y5O9Ndb4HOnqia7Tpb';
 
-let recaptchaScriptPromise = null;
+let recaptchaV3Promise = null;
 
-const loadRecaptchaScript = () => {
-  if (window.grecaptcha && typeof window.grecaptcha.render === 'function') {
+const loadRecaptchaV3 = () => {
+  if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
     return Promise.resolve(window.grecaptcha);
   }
-  if (recaptchaScriptPromise) {
-    return recaptchaScriptPromise;
+  if (recaptchaV3Promise) {
+    return recaptchaV3Promise;
   }
 
-  recaptchaScriptPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[data-recaptcha="explicit"]');
+  recaptchaV3Promise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-recaptcha="v3"]');
     if (existing) {
       const checkReady = () => {
-        if (window.grecaptcha && typeof window.grecaptcha.render === 'function') {
+        if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
           resolve(window.grecaptcha);
         } else {
           setTimeout(checkReady, 100);
@@ -38,27 +38,27 @@ const loadRecaptchaScript = () => {
       return;
     }
 
-    window.__onRecaptchaLoadCallback = () => {
-      if (window.grecaptcha && typeof window.grecaptcha.render === 'function') {
-        resolve(window.grecaptcha);
-      } else {
-        reject(new Error('reCAPTCHA loaded without render API'));
-      }
-    };
-
     const script = document.createElement('script');
-    script.src = 'https://www.google.com/recaptcha/api.js?onload=__onRecaptchaLoadCallback&render=explicit';
+    script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(RECAPTCHA_SITE_KEY)}`;
     script.async = true;
     script.defer = true;
-    script.setAttribute('data-recaptcha', 'explicit');
+    script.setAttribute('data-recaptcha', 'v3');
+    script.onload = () => {
+      if (window.grecaptcha && typeof window.grecaptcha.ready === 'function') {
+        window.grecaptcha.ready(() => resolve(window.grecaptcha));
+      } else {
+        recaptchaV3Promise = null;
+        reject(new Error('Google reCAPTCHA v3 failed to initialize.'));
+      }
+    };
     script.onerror = () => {
-      recaptchaScriptPromise = null;
-      reject(new Error('Failed to load Google reCAPTCHA script.'));
+      recaptchaV3Promise = null;
+      reject(new Error('Failed to load Google reCAPTCHA script. Check your connection or ad blocker.'));
     };
     document.head.appendChild(script);
   });
 
-  return recaptchaScriptPromise;
+  return recaptchaV3Promise;
 };
 
 const LoginBar = ({ isOpen, onClose }) => {
@@ -68,97 +68,26 @@ const LoginBar = ({ isOpen, onClose }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [captchaReady, setCaptchaReady] = useState(false);
-
-  const captchaContainerRef = useRef(null);
-  const widgetIdRef = useRef(null);
-  const pendingCaptchaRef = useRef(null);
-
-  const rejectPendingCaptcha = (message) => {
-    if (pendingCaptchaRef.current) {
-      pendingCaptchaRef.current.reject(new Error(message));
-      pendingCaptchaRef.current = null;
-    }
-  };
 
   useEffect(() => {
     if (!isOpen) {
-      rejectPendingCaptcha('Verification cancelled.');
-      widgetIdRef.current = null;
-      setCaptchaReady(false);
       setError('');
       setLoading(false);
       return;
     }
 
     let cancelled = false;
-
-    loadRecaptchaScript()
-      .then((grecaptcha) => {
-        if (cancelled || !captchaContainerRef.current) return;
-
-        grecaptcha.ready(() => {
-          if (cancelled || !captchaContainerRef.current || widgetIdRef.current !== null) return;
-          captchaContainerRef.current.innerHTML = '';
-          widgetIdRef.current = grecaptcha.render(captchaContainerRef.current, {
-            sitekey: RECAPTCHA_SITE_KEY,
-            size: 'invisible',
-            badge: 'inline',
-            callback: (token) => {
-              if (pendingCaptchaRef.current) {
-                pendingCaptchaRef.current.resolve(token);
-                pendingCaptchaRef.current = null;
-              }
-            },
-            'expired-callback': () => {
-              rejectPendingCaptcha('reCAPTCHA expired. Please click Sign in again.');
-            },
-            'error-callback': () => {
-              rejectPendingCaptcha('reCAPTCHA failed to verify. Check your connection or ad blocker.');
-            }
-          });
-          setCaptchaReady(true);
-        });
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          console.error('reCAPTCHA load error:', err);
-          setError('Could not load reCAPTCHA. Please refresh and try again.');
-        }
-      });
+    loadRecaptchaV3().catch((err) => {
+      if (!cancelled) {
+        console.error('reCAPTCHA v3 load error:', err);
+        setError(err.message || 'Could not load reCAPTCHA. Please refresh and try again.');
+      }
+    });
 
     return () => {
       cancelled = true;
-      rejectPendingCaptcha('Verification cancelled.');
     };
   }, [isOpen]);
-
-  const resetCaptcha = () => {
-    if (window.grecaptcha && widgetIdRef.current !== null) {
-      try {
-        window.grecaptcha.reset(widgetIdRef.current);
-      } catch {
-        // Ignore reset errors if widget was unmounted
-      }
-    }
-  };
-
-  const executeInvisibleCaptcha = () => {
-    return new Promise((resolve, reject) => {
-      if (!window.grecaptcha || widgetIdRef.current === null) {
-        reject(new Error('reCAPTCHA is still loading. Please try again in a moment.'));
-        return;
-      }
-      pendingCaptchaRef.current = { resolve, reject };
-      try {
-        window.grecaptcha.reset(widgetIdRef.current);
-        window.grecaptcha.execute(widgetIdRef.current);
-      } catch (err) {
-        pendingCaptchaRef.current = null;
-        reject(err);
-      }
-    });
-  };
 
   if (!isOpen) return null;
 
@@ -168,19 +97,26 @@ const LoginBar = ({ isOpen, onClose }) => {
     setLoading(true);
 
     try {
-      // 1. Run invisible reCAPTCHA v2 to obtain token
-      const token = await executeInvisibleCaptcha();
+      // 1. Generate reCAPTCHA v3 token silently for the "login" action
+      const grecaptcha = await loadRecaptchaV3();
+      const token = await new Promise((resolve, reject) => {
+        grecaptcha.ready(() => {
+          grecaptcha
+            .execute(RECAPTCHA_SITE_KEY, { action: 'login' })
+            .then(resolve)
+            .catch(reject);
+        });
+      });
 
-      // 2. Verify token on the backend
+      // 2. Verify token & score on the backend
       const verifyRes = await fetch(`${API_URL}/verify-recaptcha`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token })
+        body: JSON.stringify({ token, action: 'login' })
       });
 
       const verifyData = await verifyRes.json().catch(() => ({}));
       if (!verifyRes.ok || !verifyData.success) {
-        resetCaptcha();
         setError(verifyData.error || 'reCAPTCHA verification failed. Please try again.');
         return;
       }
@@ -190,7 +126,6 @@ const LoginBar = ({ isOpen, onClose }) => {
       onClose();
       navigate('/dashboard');
     } catch (err) {
-      resetCaptcha();
       if (err?.code === 'auth/invalid-credential' || err?.code === 'auth/wrong-password' || err?.code === 'auth/user-not-found') {
         setError('Invalid email or password.');
       } else if (err?.code === 'auth/too-many-requests') {
@@ -265,20 +200,23 @@ const LoginBar = ({ isOpen, onClose }) => {
 
           <button
             type="submit"
-            disabled={loading || !captchaReady}
-            style={{ background: (loading || !captchaReady) ? 'rgba(99,102,241,0.45)' : 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)', color: 'white', border: 'none', padding: '16px', borderRadius: '12px', fontSize: '1.1rem', fontWeight: 700, cursor: (loading || !captchaReady) ? 'not-allowed' : 'pointer', transition: 'transform 0.2s', boxShadow: '0 10px 20px rgba(99,102,241,0.35)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px' }}
-            onMouseOver={(e) => { if (!loading && captchaReady) e.currentTarget.style.transform = 'translateY(-2px)'; }}
+            disabled={loading}
+            style={{ background: loading ? 'rgba(99,102,241,0.45)' : 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)', color: 'white', border: 'none', padding: '16px', borderRadius: '12px', fontSize: '1.1rem', fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', transition: 'transform 0.2s', boxShadow: '0 10px 20px rgba(99,102,241,0.35)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px' }}
+            onMouseOver={(e) => { if (!loading) e.currentTarget.style.transform = 'translateY(-2px)'; }}
             onMouseOut={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
           >
-            {loading ? 'Verifying & Signing in...' : !captchaReady ? 'Loading security...' : <>Sign in <ArrowRight size={18} /></>}
+            {loading ? 'Verifying & Signing in...' : <>Sign in <ArrowRight size={18} /></>}
           </button>
 
-          {/* Inline Google reCAPTCHA v2 Invisible Badge */}
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '18px' }}>
-            <div ref={captchaContainerRef} />
-          </div>
-
           {error && <div style={{ color: '#f87171', fontSize: '0.9rem', marginTop: '14px', textAlign: 'center', background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.25)', padding: '10px', borderRadius: '8px' }}>{error}</div>}
+
+          <p style={{ color: '#64748b', fontSize: '0.72rem', textAlign: 'center', margin: '18px 0 0 0', lineHeight: 1.5 }}>
+            Protected by reCAPTCHA and the Google{' '}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" style={{ color: '#94a3b8' }}>Privacy Policy</a>
+            {' '}and{' '}
+            <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer" style={{ color: '#94a3b8' }}>Terms of Service</a>
+            {' '}apply.
+          </p>
         </form>
       </div>
     </div>

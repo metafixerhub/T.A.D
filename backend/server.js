@@ -513,9 +513,9 @@ app.post('/api/pre-exam/ai-explain', async (req, res) => {
   }
 });
 
-// --- Google reCAPTCHA Verification Endpoint ---
+// --- Google reCAPTCHA (v3) Verification Endpoint ---
 app.post('/api/verify-recaptcha', async (req, res) => {
-  const { token } = req.body || {};
+  const { token, action } = req.body || {};
   if (!token) {
     return res.status(400).json({ success: false, error: 'Missing reCAPTCHA token' });
   }
@@ -528,6 +528,8 @@ app.post('/api/verify-recaptcha', async (req, res) => {
       error: 'reCAPTCHA is not configured on the server. Set RECAPTCHA_SECRET_KEY in environment variables.'
     });
   }
+
+  const minScore = Number(process.env.RECAPTCHA_MIN_SCORE ?? 0.5);
 
   try {
     const params = new URLSearchParams({
@@ -542,15 +544,30 @@ app.post('/api/verify-recaptcha', async (req, res) => {
     });
 
     const data = await verifyRes.json();
-    if (data.success) {
-      return res.json({ success: true });
+    if (!data.success) {
+      return res.status(400).json({
+        success: false,
+        error: 'reCAPTCHA verification failed. Please try again.',
+        errorCodes: data['error-codes'] || []
+      });
     }
 
-    return res.status(400).json({
-      success: false,
-      error: 'reCAPTCHA verification failed. Please try again.',
-      errorCodes: data['error-codes'] || []
-    });
+    if (action && data.action && data.action !== action) {
+      return res.status(400).json({
+        success: false,
+        error: 'reCAPTCHA action mismatch. Please refresh and try again.'
+      });
+    }
+
+    if (typeof data.score === 'number' && data.score < minScore) {
+      return res.status(403).json({
+        success: false,
+        error: 'Suspicious activity detected. Please try again.',
+        score: data.score
+      });
+    }
+
+    return res.json({ success: true, score: data.score });
   } catch (err) {
     console.error('reCAPTCHA verify error:', err);
     return res.status(500).json({ success: false, error: 'Failed to verify reCAPTCHA with Google.' });
