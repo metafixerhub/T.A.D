@@ -33,7 +33,7 @@ const Navbar = ({ onLoginClick }) => {
               gap: '4px'
             }}
           >
-            {item.isAi && <Sparkles size={14} />} {item.name}
+            {item.isAi && <Sparkles size={14} style={{ color: '#c084fc' }} />} {item.name}
           </a>
         ) : (
           <Link
@@ -48,7 +48,7 @@ const Navbar = ({ onLoginClick }) => {
               gap: '4px'
             }}
           >
-            {item.isAi && <Sparkles size={14} />} {item.name}
+            {item.isAi && <Sparkles size={14} style={{ color: '#c084fc' }} />} {item.name}
           </Link>
         )
       ))}
@@ -60,10 +60,10 @@ const Navbar = ({ onLoginClick }) => {
         Notes
       </Link>
       <Link to="/verify-certificate" onClick={() => setIsMobileMenuOpen(false)} style={{ ...styles.navLink, color: '#34d399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '5px' }}>
-        <BadgeCheck size={15} /> Verify Certificate
+        <BadgeCheck size={15} style={{ color: '#34d399' }} /> Verify Certificate
       </Link>
       <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} style={{ ...styles.navLink, display: 'flex', alignItems: 'center', gap: '6px' }}>
-        <LayoutGrid size={15} color="#818cf8" /> Dashboard
+        <LayoutGrid size={15} style={{ color: '#c084fc' }} /> Dashboard
       </Link>
       
       {/* Downloads Dropdown */}
@@ -97,7 +97,7 @@ const Navbar = ({ onLoginClick }) => {
   );
 
   return (
-    <nav style={styles.navbar}>
+    <nav className="glass-nav sticky top-0 z-50" style={{ ...styles.navbar }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', maxWidth: '1240px', margin: '0 auto' }}>
         
         {/* Brand Logo */}
@@ -109,8 +109,12 @@ const Navbar = ({ onLoginClick }) => {
             onError={(e) => { e.target.style.display = 'none'; }} 
           />
           <div>
-            <span style={styles.brandName}>HAITED</span>
-            <span style={styles.brandSubtitle}>HIGHER ACADEMY FOR INNOVATION, TECH & DEV</span>
+            <span style={{ ...styles.brandName }}>
+              HAITED
+            </span>
+            <span style={styles.brandSubtitle}>
+              HIGHER ACADEMY FOR INNOVATION, TECH & DEV
+            </span>
           </div>
         </Link>
         
@@ -119,9 +123,8 @@ const Navbar = ({ onLoginClick }) => {
           <NavItems />
           <button 
             onClick={onLoginClick} 
-            style={styles.loginBtn}
-            onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
-            onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+            className="btn-primary"
+            style={{ ...styles.loginBtn }}
           >
             <LogIn size={15} /> Student Login
           </button>
@@ -160,9 +163,9 @@ const styles = {
     top: 0,
     zIndex: 100,
     background: 'rgba(7, 13, 30, 0.85)',
-    backdropFilter: 'blur(16px)',
-    WebkitBackdropFilter: 'blur(16px)',
-    borderBottom: '1px solid rgba(59, 130, 246, 0.2)',
+    backdropFilter: 'blur(20px)',
+    WebkitBackdropFilter: 'blur(20px)',
+    borderBottom: '1px solid rgba(56, 189, 248, 0.3)',
     padding: '14px 24px',
     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)'
   },
@@ -218,9 +221,10 @@ const styles = {
     top: '100%',
     right: 0,
     width: '260px',
-    background: 'rgba(15, 23, 42, 0.95)',
+    background: 'rgba(10, 16, 30, 0.85)',
     backdropFilter: 'blur(16px)',
-    border: '1px solid rgba(59, 130, 246, 0.3)',
+    WebkitBackdropFilter: 'blur(16px)',
+    border: '1px solid rgba(56, 189, 248, 0.3)',
     borderRadius: '12px',
     padding: '8px 0',
     display: 'flex',
@@ -249,19 +253,19 @@ const styles = {
     cursor: 'pointer'
   },
   loginBtn: {
-    background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+    background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
     color: '#ffffff',
-    border: 'none',
+    border: '1px solid rgba(56, 189, 248, 0.4)',
     padding: '8px 18px',
-    borderRadius: '10px',
+    borderRadius: '8px',
     fontSize: '0.88rem',
     fontWeight: 700,
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
     cursor: 'pointer',
-    boxShadow: '0 4px 14px rgba(37, 99, 235, 0.4)',
-    transition: 'all 0.2s'
+    boxShadow: '0 4px 14px rgba(59, 130, 246, 0.4)',
+    transition: 'all 0.2s ease'
   },
   mobileLoginBtn: {
     background: '#2563eb',
