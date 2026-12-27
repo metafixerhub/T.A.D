@@ -1,78 +1,24 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
+import { createSnowfall } from '../snowfall-effect';
 
 export default function ChristmasDecorations() {
-  const canvasRef = useRef(null);
-
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
     const isMobile = window.innerWidth < 768;
-    const count = reducedMotion ? 0 : (isMobile ? 60 : 140);
-
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    canvas.width = width;
-    canvas.height = height;
-
-    const flakes = Array.from({ length: count }).map(() => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 3.5 + 1,
-      depth: Math.random(),
-      speed: 0.3 + Math.random() * 1.6,
-      drift: (Math.random() - 0.5) * 0.6,
-      sway: Math.random() * Math.PI * 2,
-      swaySpeed: 0.005 + Math.random() * 0.015,
-      opacity: 0.3 + Math.random() * 0.7,
-    }));
-
-    let raf;
-    let running = true;
-    const wind = 0.15;
-
-    function draw() {
-      if (!running) return;
-      ctx.clearRect(0, 0, width, height);
-      for (const f of flakes) {
-        f.sway += f.swaySpeed;
-        f.x += f.drift + Math.sin(f.sway) * 0.4 + wind * (0.5 + f.depth * 0.5);
-        f.y += f.speed * (0.6 + f.depth * 0.8);
-
-        if (f.y > height + 10) {
-          f.y = -10;
-          f.x = Math.random() * width;
-        }
-        if (f.x > width + 10) f.x = -10;
-        if (f.x < -10) f.x = width + 10;
-
-        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.2);
-        g.addColorStop(0, `rgba(255,255,255,${f.opacity})`);
-        g.addColorStop(0.5, `rgba(200,230,255,${f.opacity * 0.6})`);
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(draw);
-    }
-    draw();
-
-    function onResize() {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-    }
-    window.addEventListener('resize', onResize);
+    const snowfall = createSnowfall({
+      snowflakeCount: isMobile ? 120 : 250,
+      color: '#dee4fd',
+      radius: [0.5, 1.6],
+      speed: [0.5, 2],
+      wind: [-0.5, 4],
+      opacity: [0.5, 1],
+      zIndex: 9996,
+    });
 
     return () => {
-      running = false;
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', onResize);
+      if (snowfall && typeof snowfall.destroy === 'function') snowfall.destroy();
     };
   }, []);
 
@@ -184,10 +130,7 @@ export default function ChristmasDecorations() {
         })}
       </div>
 
-      <canvas
-        ref={canvasRef}
-        style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', pointerEvents: 'none', zIndex: 9996 }}
-      />
+      {/* Snowfall provided by waveswan/snowfall-effect (canvas auto-created) */}
     </>
   );
 }
