@@ -14,22 +14,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Prepare Release Archive
-        run: |
-          mkdir -p release_package
-          cp -r APK\ ALL\ BUILD/* release_package/
-          zip -r apk-all-build-v1.0.0.zip release_package
-
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: apk-all-build-v1.0.0.zip
+          files: APK ALL BUILD/Release.apk
           name: "APK All Build Release v1.0.0"
           body: |
             ### 📱 APK All Build Release v1.0.0
-            Includes:
-            - Welcome & Onboarding Mobile Prototype
-            - Login Page Mobile Prototype
-            - Documentation
+            Download the APK file directly below to install on your mobile device.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
