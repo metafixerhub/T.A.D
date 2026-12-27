@@ -11,6 +11,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          node-version: 20
 
       - name: Prepare Release Archive
         run: |
@@ -19,7 +21,7 @@ jobs:
           zip -r apk-all-build-v1.0.0.zip release_package
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: apk-all-build-v1.0.0.zip
           name: "APK All Build Release v1.0.0"
