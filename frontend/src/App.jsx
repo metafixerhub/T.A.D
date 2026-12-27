@@ -22,7 +22,6 @@ import CertificateVerificationAdmin from './components/CertificateVerificationAd
 import PublicCertificateVerify from './components/PublicCertificateVerify';
 import PreExamPortal from './components/PreExamPortal';
 import PreExamAdmin from './components/PreExamAdmin';
-import ChristmasDecorations from './components/ChristmasDecorations';
 
 function AppContent() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -32,7 +31,6 @@ function AppContent() {
 
   return (
     <>
-      <ChristmasDecorations />
       {isDashboard ? (
         <>
           <Routes>
