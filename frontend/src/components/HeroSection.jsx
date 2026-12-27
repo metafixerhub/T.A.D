@@ -417,19 +417,52 @@ const HeroSection = ({ onLoginClick }) => {
             }}
             >
               <img
-                src="/Festive Christmas Overlay Frame.png"
-                alt="Festive Christmas Overlay Frame"
+                src="/Neon Christmas Tech Future.png"
+                alt="Neon Christmas Tech Future"
                 style={{
                   width: '100%',
                   maxWidth: '600px',
                   height: 'auto',
                   objectFit: 'contain',
                   objectPosition: 'center',
-                  filter: 'drop-shadow(0 20px 40px rgba(0, 0, 0, 0.7))'
+                  filter: 'drop-shadow(0 20px 40px rgba(0, 0, 0, 0.7))',
+                  borderRadius: '24px',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 0.8)'
                 }}
                 loading="lazy"
               />
 
+              {/* Tutor Assistant – Hello G AI Active Badge Overlay */}
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
+                style={{
+                  position: 'absolute',
+                  bottom: '6%',
+                  left: '6%',
+                  background: 'rgba(15, 23, 42, 0.85)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  border: '1px solid rgba(59, 130, 246, 0.4)',
+                  borderRadius: '16px',
+                  padding: '12px 18px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  boxShadow: '0 15px 30px rgba(0, 0, 0, 0.5)',
+                  zIndex: 4,
+                  maxWidth: '260px'
+                }}
+              >
+                <div style={{ background: 'rgba(168, 85, 247, 0.2)', padding: '8px', borderRadius: '10px' }}>
+                  <Bot size={20} color="#c084fc" />
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>TUTOR ASSISTANT</div>
+                  <div style={{ fontSize: '0.9rem', color: '#ffffff', fontWeight: 700 }}>Hello G AI Active</div>
+                </div>
+              </motion.div>
             </div>
 
           </div>
