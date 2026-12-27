@@ -1,0 +1,34 @@
+name: Release APK All Build
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Prepare Release Archive
+        run: |
+          mkdir -p release_package
+          cp -r "APK ALL BUILD/"* release_package/
+          zip -r apk-all-build-v1.0.0.zip release_package
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: apk-all-build-v1.0.0.zip
+          name: "APK All Build Release v1.0.0"
+          body: |
+            ### 📱 APK All Build Release v1.0.0
+            Includes:
+            - Welcome & Onboarding Mobile Prototype (`WelcomeApp.jsx`, `welcome.css`)
+            - Login Page Mobile Prototype (`LoginApp.jsx`, `login.css`)
+            - Reference prototype videos and images
+            - Complete release documentation (`README.md`)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
