@@ -838,7 +838,7 @@ const AdminPanel = (props) => {
         </div>
       </div>
 
-      {/* Center Pre-Exams Assessment Quick Portal Banner */}
+      {/* Center Pre-Exams Assessment Quick Portal */}
       <div style={{
         background: 'rgba(15, 23, 42, 0.75)',
         border: '1px solid rgba(59, 130, 246, 0.3)',
@@ -847,13 +847,6 @@ const AdminPanel = (props) => {
         marginBottom: '35px',
         boxShadow: '0 15px 35px -10px rgba(0, 0, 0, 0.5)'
       }}>
-        <div style={{ width: '100%', maxHeight: '240px', overflow: 'hidden' }}>
-          <img
-            src="/pre-exam-banner.png"
-            alt="I Remember Test Banner"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-          />
-        </div>
         <div style={{
           padding: '20px 24px',
           display: 'flex',

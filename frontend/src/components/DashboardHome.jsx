@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MonitorPlay, HelpCircle, FileText, Trophy, Award, ChevronLeft, ChevronRight, Video, Calendar as CalIcon } from 'lucide-react';
+import { MonitorPlay, HelpCircle, FileText, Trophy, Award, ChevronLeft, ChevronRight, Video, Calendar as CalIcon, Volume2, VolumeX } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { ref, onValue } from 'firebase/database';
@@ -12,6 +12,7 @@ const DashboardHome = () => {
   const [recentActivity, setRecentActivity] = useState([]);
   const [calendarEvents, setCalendarEvents] = useState([]);
   const [progressStats, setProgressStats] = useState({ afpCompleted: 0, afpTotal: 10, videosWatched: 0 });
+  const [adMuted, setAdMuted] = useState(true);
   const [quote, setQuote] = useState({
     text: "The beautiful thing about learning is that no one can take it away from you.",
     author: "B.B. King"
@@ -148,31 +149,68 @@ const DashboardHome = () => {
         </div>
       </div>
 
-      {/* Center Pre-Exam Official Assessment Banner */}
+      {/* HAITED 3D Animated Advertisement Banner */}
       <div
-        onClick={() => navigate('/test/001-haited/-Pre-exams-recommended-by-the-center/14-nov-26')}
         style={{
+          position: 'relative',
           borderRadius: '20px',
           overflow: 'hidden',
-          cursor: 'pointer',
           border: '1.5px solid rgba(59, 130, 246, 0.4)',
           boxShadow: '0 12px 30px -5px rgba(0, 0, 0, 0.5), 0 0 25px rgba(59, 130, 246, 0.15)',
-          transition: 'transform 0.25s ease, box-shadow 0.25s ease'
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = 'translateY(-3px)';
-          e.currentTarget.style.boxShadow = '0 18px 40px -5px rgba(0, 0, 0, 0.6), 0 0 35px rgba(59, 130, 246, 0.3)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = 'none';
-          e.currentTarget.style.boxShadow = '0 12px 30px -5px rgba(0, 0, 0, 0.5), 0 0 25px rgba(59, 130, 246, 0.15)';
+          background: '#020617'
         }}
       >
-        <img
-          src="/pre-exam-banner.png"
-          alt="I REMEMBER TEST - Pre-exams Recommended by the Center (14-Nov-26)"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
+        <video
+          src="/videos/haited-ad.mp4"
+          autoPlay
+          loop
+          playsInline
+          muted={adMuted}
+          style={{ width: '100%', maxHeight: '320px', objectFit: 'cover', display: 'block' }}
         />
+        <span
+          style={{
+            position: 'absolute',
+            top: '12px',
+            left: '12px',
+            background: 'rgba(7, 13, 30, 0.72)',
+            backdropFilter: 'blur(8px)',
+            border: '1px solid rgba(255, 255, 255, 0.18)',
+            color: '#e2e8f0',
+            fontSize: '0.7rem',
+            fontWeight: 700,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            padding: '4px 10px',
+            borderRadius: '9999px'
+          }}
+        >
+          HAITED · 360° Learning
+        </span>
+        <button
+          type="button"
+          onClick={() => setAdMuted((m) => !m)}
+          aria-label={adMuted ? 'Unmute advertisement' : 'Mute advertisement'}
+          style={{
+            position: 'absolute',
+            bottom: '12px',
+            right: '12px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '7px 14px',
+            borderRadius: '9999px',
+            border: '1px solid rgba(255, 255, 255, 0.25)',
+            background: 'rgba(7, 13, 30, 0.78)',
+            backdropFilter: 'blur(8px)',
+            color: '#f8fafc',
+            fontSize: '0.78rem',
+            fontWeight: 600,
+            cursor: 'pointer'
+          }}
+        >
+          {adMuted ? <><VolumeX size={15} /> Sound On</> : <><Volume2 size={15} /> Mute</>}
+        </button>
       </div>
 
       {/* 2. QUICK ACCESS GRID */}
