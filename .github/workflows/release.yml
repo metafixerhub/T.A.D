@@ -8,6 +8,8 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -15,7 +17,7 @@ jobs:
       - name: Prepare Release Archive
         run: |
           mkdir -p release_package
-          cp -r "APK ALL BUILD/"* release_package/
+          cp -r APK\ ALL\ BUILD/* release_package/
           zip -r apk-all-build-v1.0.0.zip release_package
 
       - name: Create GitHub Release
@@ -26,9 +28,8 @@ jobs:
           body: |
             ### 📱 APK All Build Release v1.0.0
             Includes:
-            - Welcome & Onboarding Mobile Prototype (`WelcomeApp.jsx`, `welcome.css`)
-            - Login Page Mobile Prototype (`LoginApp.jsx`, `login.css`)
-            - Reference prototype videos and images
-            - Complete release documentation (`README.md`)
+            - Welcome & Onboarding Mobile Prototype
+            - Login Page Mobile Prototype
+            - Documentation
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
