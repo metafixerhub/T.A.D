@@ -1,16 +1,22 @@
 import React, { useState } from 'react';
 import './welcome.css';
+import LoginApp from './LoginApp';
 
 export default function WelcomeApp() {
   const [step, setStep] = useState(0);
+  const [showLogin, setShowLogin] = useState(false);
 
   const handleNext = () => {
     setStep(prev => prev + 1);
   };
 
   const handleGetStarted = () => {
-    alert("Welcome! Proceeding to the main app dashboard...");
+    setShowLogin(true);
   };
+
+  if (showLogin) {
+    return <LoginApp onBack={() => setShowLogin(false)} />;
+  }
 
   return (
     <div className="mobile-container">
@@ -84,7 +90,7 @@ export default function WelcomeApp() {
             </div>
 
             <button className="primary-btn get-started-btn" onClick={handleGetStarted}>
-              Get Started
+              Get Started ➔
             </button>
           </div>
         )}
