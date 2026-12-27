@@ -1,4 +1,4 @@
-name: Release APK All Build
+name: Build and Release APK
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - 'v*'
 
 jobs:
-  release:
+  build-apk:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -14,17 +14,40 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Package APK ALL BUILD
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Build release APK
+        working-directory: APK ALL BUILD/android
+        run: gradle bundleRelease --stacktrace
+
+      - name: Locate APK
         run: |
-          zip -r APK_ALL_BUILD_v1.0.0.zip "APK ALL BUILD"
+          APK=$(find "APK ALL BUILD/android/app/build/outputs" -name "*.apk" | head -n 1)
+          echo "APK=$APK" >> $GITHUB_ENV
+          echo "Found APK: $APK"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: APK_ALL_BUILD_v1.0.0.zip
-          name: "APK All Build Release v1.0.0"
+          files: ${{ env.APK }}
+          name: "APK All Build Release ${{ github.ref_name }}"
           body: |
-            ### 📱 APK All Build Release v1.0.0
-            Download the release asset below.
+            ### 📱 APK All Build Release ${{ github.ref_name }}
+            Download the APK file below and install it on your Android device.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
